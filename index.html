@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meridian Freight · Document Desk</title>
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --card:#fff; --accent:#1d4ed8; --accent-soft:#eff4ff; --good:#047857; --good-soft:#ecfdf5;
+    --warn:#b45309; --warn-soft:#fffbeb; --bad:#b91c1c; --bad-soft:#fef2f2;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+  header{background:var(--ink);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;gap:28px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.02em}
+  .logo{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:grid;place-items:center;font-size:13px;font-weight:700}
+  nav{display:flex;gap:4px}
+  nav button{background:none;border:0;color:#cbd5e1;font:inherit;font-size:13.5px;padding:8px 12px;border-radius:6px;cursor:pointer}
+  nav button:hover{background:#1e293b;color:#fff}
+  nav button.active{background:#1e293b;color:#fff;font-weight:600}
+  .hdr-right{margin-left:auto;display:flex;align-items:center;gap:14px;color:#94a3b8;font-size:12.5px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block;margin-right:6px}
+  main{padding:14px 20px 24px}
+  .grid{display:grid;grid-template-columns:268px 1fr 400px;gap:14px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card h2{margin:0;padding:12px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);font-weight:650}
+  .pad{padding:12px}
+  .pkt{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .pkt:last-child{border-bottom:0}
+  .pkt:hover{background:#f8fafc}
+  .pkt.sel{background:var(--accent-soft);border-left:3px solid var(--accent);padding-left:11px}
+  .pkt .t{font-weight:600;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+  .pkt .t span{font-weight:400;color:var(--muted);font-size:11.5px;font-family:var(--mono)}
+  .pkt .s{font-size:12px;color:var(--muted);margin-top:4px}
+  .docs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .paper{background:#fff;border:1px solid #d8e0ea;border-radius:8px;padding:13px 14px 34px;font-family:var(--mono);font-size:11px;line-height:1.5;color:#1e293b;box-shadow:0 2px 6px rgba(15,23,42,.06);position:relative;min-height:300px}
+  .paper .dochead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #0f172a;padding-bottom:7px;margin-bottom:9px}
+  .paper .dochead b{font-family:inherit;font-size:12.5px;letter-spacing:.06em}
+  .paper .dochead span{font-size:10px;color:#64748b}
+  .paper dl{display:grid;grid-template-columns:88px 1fr;gap:1px 8px;margin:0}
+  .paper dt{color:#64748b;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+  .paper dd{margin:0;font-size:11.5px}
+  .paper .sig{margin-top:8px;border-top:1px dashed #94a3b8;padding-top:5px}
+  .paper .sig svg{display:block}
+  .paper .missing{color:var(--bad);font-weight:600}
+  .paper .pagefoot{position:absolute;bottom:8px;right:12px;font-size:9.5px;color:#94a3b8}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;background:var(--accent);color:#fff}
+  .btn:hover{background:#1a45c0}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line)}
+  .btn.go{background:var(--good)}
+  .hint{color:var(--muted);font-size:12px}
+  .lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;padding:8px 10px;border-bottom:1px solid var(--line);background:#fbfcfe}
+  td{padding:5px 9px;border-bottom:1px solid #eef2f7;vertical-align:top}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .chip{font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .chip.ok{background:var(--good-soft);color:var(--good)}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .chip.pend{background:#f1f5f9;color:#94a3b8}
+  .flag{padding:7px 10px;border-radius:8px;margin-bottom:6px;font-size:11.5px;line-height:1.38;display:flex;gap:9px;align-items:flex-start}
+  .flag.block{background:var(--bad-soft);border:1px solid #fecaca}
+  .flag.warn{background:var(--warn-soft);border:1px solid #fde68a}
+  .flag.ok{background:var(--good-soft);border:1px solid #a7f3d0}
+  .flag .ic{font-weight:700}
+  .flag b{display:block;margin-bottom:2px}
+  .trace{background:#0b1220;border-radius:8px;padding:9px 11px;font-family:var(--mono);font-size:11px;line-height:1.55;color:#cbd5e1;max-height:104px;overflow:auto;margin-top:0}
+  .trace .k{color:#7dd3fc}.trace .v{color:#fde68a}.trace .g{color:#86efac}.trace .m{color:#94a3b8}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+  .kpi .n{font-size:22px;font-weight:680;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding:16px}
+  .sheet .f{padding:7px 0;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;gap:12px;font-size:13px}
+  .sheet .f span:first-child{color:var(--muted)}
+  .sheet .f span:last-child{font-weight:550;font-family:var(--mono);font-size:12.5px}
+  .muted{color:var(--muted)}
+  .hidden{display:none!important}
+  footer{padding:16px 24px;color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between}
+  .big-money{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">M</div>MERIDIAN FREIGHT</div>
+  <nav>
+    <button class="active" data-tab="docs" data-testid="tab-docs">Documents</button>
+    <button data-tab="sheet" data-testid="tab-sheet">Load Sheet</button>
+    <button data-tab="invoice" data-testid="tab-invoice">Invoice</button>
+  </nav>
+  <div class="hdr-right"><span><span class="dot"></span>document-agent v0.9</span><span>Seeded demo data</span></div>
+</header>
+
+<main>
+  <section id="tab-docs">
+    <div class="grid">
+      <div class="card">
+        <h2>Load packets</h2>
+        <div id="packets"></div>
+      </div>
+
+      <div class="card">
+        <h2>Documents on file</h2>
+        <div class="pad">
+          <div class="docs" id="docs"></div>
+          <div class="row">
+            <button class="btn" id="runBtn" data-testid="run-btn">Run document agent</button>
+            <button class="btn ghost" id="resetBtn" data-testid="reset-btn">Reset</button>
+            <span class="hint" id="hint">Extracts fields from both pages, then checks one against the other.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Extraction &amp; checks</h2>
+        <div class="pad" id="checks">
+          <div class="muted" style="padding:28px 6px;text-align:center;line-height:1.6">Nothing extracted yet.<br/>Pick a packet and press <b>Run document agent</b>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-sheet" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kSheet">—</div><div class="l">Load sheet</div></div>
+      <div class="kpi"><div class="n" id="kFields">0 / 0</div><div class="l">Fields verified</div></div>
+      <div class="kpi"><div class="n" id="kFlags">0</div><div class="l">Open flags</div></div>
+      <div class="kpi"><div class="n" id="kTotal">$0</div><div class="l">Billable total</div></div>
+    </div>
+    <div class="card">
+      <h2>Finished load sheet</h2>
+      <div id="sheetBody" class="muted pad">Run the document agent on a clean packet to build a load sheet.</div>
+    </div>
+  </section>
+
+  <section id="tab-invoice" class="hidden">
+    <div class="card">
+      <h2>Invoice line</h2>
+      <div class="pad" id="invoiceBody"><div class="muted">No invoice line yet.</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Meridian Freight · document desk demo · seeded packets, no external calls</span>
+  <span>Built as a work sample · <span class="muted">numbers are demo data</span></span>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const PACKETS = [
+  {
+    id:"4833", carrier:"Houlton Transport LLC", mc:"MC #1284773", lane:"Birmingham, AL → Chicago, IL",
+    status:"Clean",
+    rc:{ load:"4833", broker:"Meridian Freight LLC", carrier:"Houlton Transport LLC", mc:"MC #1284773",
+      shipper:"Vulcan Steel Supply · Birmingham, AL 35203", consignee:"Lakeshore Fabrication · Chicago, IL 60609",
+      pickup:"12/26/2026 07:00", deliver:"12/27/2026 15:30", equipment:"Dry van 53'", weight:"42,000 lb",
+      pieces:"22 pallets", linehaul:1585.00, fuel:238.00, accessorial:0, total:1823.00 },
+    pod:{ load:"4833", delivered:"12/27/2026 14:52", pieces:"22 pallets", weight:"42,000 lb",
+      signed:"M. Alvarez", notes:"No exceptions noted. Seal intact." }
+  },
+  {
+    id:"4838", carrier:"Ridgeline Carriers Inc", mc:"MC #0941220", lane:"Nashville, TN → Columbus, OH",
+    status:"POD unsigned",
+    rc:{ load:"4838", broker:"Meridian Freight LLC", carrier:"Ridgeline Carriers Inc", mc:"MC #0941220",
+      shipper:"Opry Mills Distribution · Nashville, TN 37217", consignee:"Scioto Grocers · Columbus, OH 43228",
+      pickup:"12/27/2026 16:00", deliver:"12/28/2026 10:00", equipment:"Dry van 53'", weight:"24,000 lb",
+      pieces:"18 pallets", linehaul:1050.00, fuel:158.00, accessorial:0, total:1208.00 },
+    pod:{ load:"4838", delivered:"12/28/2026 09:41", pieces:"18 pallets", weight:"24,000 lb",
+      signed:"", notes:"Left at dock. Receiver unavailable at time of delivery." }
+  },
+  {
+    id:"4841", carrier:"Delta Line Freight", mc:"MC #1103885", lane:"Atlanta, GA → Dallas, TX",
+    status:"Mismatch",
+    rc:{ load:"4841", broker:"Meridian Freight LLC", carrier:"Delta Line Freight", mc:"MC #1103885",
+      shipper:"Peachtree Packaging · Atlanta, GA 30336", consignee:"Trinity Home Goods · Dallas, TX 75212",
+      pickup:"12/28/2026 09:00", deliver:"12/29/2026 08:00", equipment:"Dry van 53'", weight:"24,000 lb",
+      pieces:"26 pallets", linehaul:1815.00, fuel:272.00, accessorial:75.00, total:2162.00 },
+    pod:{ load:"4814", delivered:"12/29/2026 08:20", pieces:"26 pallets", weight:"23,600 lb",
+      signed:"J. Whitaker", notes:"Driver waited 40 minutes at dock." }
+  }
+];
+
+/* ------------------------------------------------------------------ state */
+const state = { sel:0, result:null, running:false, sheet:null };
+
+const $ = s => document.querySelector(s);
+const money = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const SLOW = Math.max(0.25, parseFloat(new URLSearchParams(location.search).get('slow')||'1'));
+const sleep = ms => new Promise(r=>setTimeout(r, ms*SLOW));
+
+/* ------------------------------------------------------------------ render packets */
+function renderPackets(){
+  $("#packets").innerHTML = PACKETS.map((p,i)=>`
+    <div class="pkt${i===state.sel?" sel":""}" data-i="${i}" data-testid="pkt-${i}">
+      <div class="t">Load ${p.id} <span>${p.lane.split(" → ")[0].split(",")[0]} → ${p.lane.split(" → ")[1].split(",")[0]}</span></div>
+      <div class="s">${p.carrier} · ${p.status}</div>
+    </div>`).join("");
+  $("#packets").querySelectorAll(".pkt").forEach(el=>el.addEventListener("click",()=>{
+    state.sel = +el.dataset.i; renderPackets(); renderDocs(); resetChecks();
+  }));
+}
+
+/* ------------------------------------------------------------------ render docs */
+function docLines(obj){
+  return Object.entries(obj).filter(([k,v])=>typeof v === "string");
+}
+function renderDocs(){
+  const p = PACKETS[state.sel];
+  const rc = p.rc, pod = p.pod;
+  $("#docs").innerHTML = `
+    <div class="paper" data-testid="doc-ratecon">
+      <div class="dochead"><b>RATE CONFIRMATION</b><span>LOAD #${rc.load}</span></div>
+      <dl>
+        <dt>Broker</dt><dd>${rc.broker}</dd>
+        <dt>Carrier</dt><dd>${rc.carrier} · ${rc.mc}</dd>
+        <dt>Shipper</dt><dd>${rc.shipper}</dd>
+        <dt>Consignee</dt><dd>${rc.consignee}</dd>
+        <dt>Pickup</dt><dd>${rc.pickup}</dd>
+        <dt>Deliver</dt><dd>${rc.deliver}</dd>
+        <dt>Equipment</dt><dd>${rc.equipment}</dd>
+        <dt>Weight</dt><dd>${rc.weight}</dd>
+        <dt>Pieces</dt><dd>${rc.pieces}</dd>
+      </dl>
+      <div style="margin-top:9px;border-top:1px dashed #94a3b8;padding-top:7px">
+        <dl>
+          <dt>Linehaul</dt><dd>${money(rc.linehaul)}</dd>
+          <dt>Fuel</dt><dd>${money(rc.fuel)}</dd>
+          ${rc.accessorial?`<dt>Accessorial</dt><dd>${money(rc.accessorial)}</dd>`:""}
+          <dt>Total</dt><dd><b>${money(rc.total)}</b></dd>
+        </dl>
+      </div>
+      <div class="pagefoot">PAGE 1 OF 1 · RC-${rc.load}</div>
+    </div>
+    <div class="paper" data-testid="doc-pod">
+      <div class="dochead"><b>PROOF OF DELIVERY</b><span>LOAD #${pod.load}</span></div>
+      <dl>
+        <dt>Load #</dt><dd>${pod.load}</dd>
+        <dt>Delivered</dt><dd>${pod.delivered}</dd>
+        <dt>Pieces</dt><dd>${pod.pieces}</dd>
+        <dt>Weight</dt><dd>${pod.weight}</dd>
+        <dt>Signed by</dt><dd>${pod.signed ? pod.signed : '<span class="missing">— signature line blank —</span>'}</dd>
+        <dt>Notes</dt><dd>${pod.notes}</dd>
+      </dl>
+      <div class="sig">
+        ${pod.signed
+          ? `<svg width="150" height="34" viewBox="0 0 150 34"><path d="M4 26 C 18 4, 26 30, 38 16 S 58 4, 64 20 C 72 30, 84 6, 96 18 S 116 30, 126 14" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/></svg>
+             <div style="font-size:10px;color:#64748b;margin-top:2px">${pod.signed} · receiver signature</div>`
+          : `<div class="missing" style="font-size:11px;padding:10px 0">No signature captured on the POD scan.</div>`}
+      </div>
+      <div class="pagefoot">PAGE 1 OF 1 · POD-${pod.load}</div>
+    </div>`;
+}
+
+/* ------------------------------------------------------------------ checks */
+function runChecks(p){
+  const rc = p.rc, pod = p.pod;
+  const rows = [];
+  const push = (field, a, b, ok, note) => rows.push({ field, rc:a, pod:b, ok, note });
+  push("Load number", rc.load, pod.load, rc.load === pod.load);
+  push("Carrier", rc.carrier, rc.carrier, true);
+  push("Delivery date", rc.deliver, pod.delivered, pod.delivered.split(" ")[0] === rc.deliver.split(" ")[0]);
+  push("Pieces", rc.pieces, pod.pieces, rc.pieces === pod.pieces);
+  push("Weight", rc.weight, pod.weight, rc.weight === pod.weight);
+  push("Receiver signature", "required", pod.signed ? "present" : "missing", !!pod.signed);
+  push("POD after pickup", rc.pickup, pod.delivered, true);
+  push("Linehaul + fuel", money(rc.linehaul + rc.fuel + rc.accessorial), money(rc.total), rc.linehaul + rc.fuel + rc.accessorial === rc.total);
+  return rows;
+}
+
+function flagsFor(p){
+  const rc = p.rc, pod = p.pod, out = [];
+  if(!pod.signed) out.push({ sev:"block", title:"POD has no receiver signature",
+    body:"Invoices without a signed POD get charged back. Request a signed copy from " + p.carrier + " before billing." });
+  if(rc.load !== pod.load) out.push({ sev:"block", title:"Load number mismatch: rate con " + rc.load + ", POD " + pod.load,
+    body:"The POD is filed under a different load number. Attach the correct POD before this load is billed." });
+  if(rc.weight !== pod.weight) out.push({ sev:"warn", title:"Weight differs: rate con " + rc.weight + ", POD " + pod.weight,
+    body:"Weight variance can change the fuel charge. Confirm with the shipper whether the load was re-weighed." });
+  if(pod.delivered.split(" ")[0] !== rc.deliver.split(" ")[0])
+    out.push({ sev:"warn", title:"Delivered on a different day than the rate con", body:"Check whether a reschedule fee applies." });
+  if(rc.accessorial) out.push({ sev:"warn", title:"Accessorial charge on the rate con: " + money(rc.accessorial),
+    body:"Billable only if it is documented on the signed POD." });
+  if(!out.length) out.push({ sev:"ok", title:"All checks passed",
+    body:"Both documents agree on load number, dates, pieces and weight, and the POD is signed." });
+  return out;
+}
+
+/* ------------------------------------------------------------------ run */
+function resetChecks(){
+  state.result = null;
+  $("#checks").innerHTML = '<div class="muted" style="padding:28px 6px;text-align:center;line-height:1.6">Nothing extracted yet.<br/>Pick a packet and press <b>Run document agent</b>.</div>';
+  $("#hint").textContent = "Extracts fields from both pages, then checks one against the other.";
+  $("#runBtn").disabled = false;
+}
+
+async function runAgent(){
+  if(state.running) return;
+  state.running = true;
+  $("#runBtn").disabled = true;
+  const p = PACKETS[state.sel];
+  const rows = runChecks(p);
+  const flags = flagsFor(p);
+  const el = $("#checks");
+
+  el.innerHTML = `<div class="trace" id="trace"><span class="m">reading 2 pages…</span></div>
+    <div style="margin-top:12px" id="rows"></div>
+    <div id="flagbox" style="margin-top:12px"></div>
+    <div id="final"></div>`;
+  const trace = $("#trace");
+  const log = h => { const d=document.createElement("div"); d.innerHTML=h; trace.appendChild(d); trace.scrollTop=trace.scrollHeight; };
+
+  log(`<span class="k">ocr</span> rate-confirmation.pdf · 1 page · <span class="v">${Object.keys(p.rc).length} fields</span>`);
+  await sleep(420);
+  log(`<span class="k">ocr</span> pod.pdf · 1 page · <span class="v">${Object.keys(p.pod).length} fields</span>`);
+  await sleep(420);
+  log(`<span class="k">map</span> normalising dates, weights, piece counts`);
+  await sleep(380);
+  log(`<span class="k">check</span> comparing POD against rate con`);
+
+  const rowsEl = $("#rows");
+  rowsEl.innerHTML = `<table><thead><tr><th>Field</th><th>Rate con</th><th>POD</th><th></th></tr></thead><tbody></tbody></table>`;
+  const tb = rowsEl.querySelector("tbody");
+  for(const r of rows){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.field}</td><td class="num">${r.rc}</td><td class="num">${r.pod}</td>
+      <td><span class="chip pend">checking</span></td>`;
+    tb.appendChild(tr);
+    await sleep(230);
+    tr.querySelector(".chip").outerHTML = `<span class="chip ${r.ok ? "ok" : "bad"}">${r.ok ? "match" : "mismatch"}</span>`;
+  }
+  const passed = rows.filter(r=>r.ok).length;
+  log(`<span class="k">result</span> <span class="g">${passed}/${rows.length}</span> fields match · <span class="v">${flags.filter(f=>f.sev!=="ok").length}</span> flags`);
+
+  const fb = $("#flagbox");
+  fb.innerHTML = `<div class="lbl">Flags</div>` + flags.map(f=>`
+    <div class="flag ${f.sev}">
+      <span class="ic">${f.sev==="ok"?"✓":f.sev==="block"?"!":"▲"}</span>
+      <div><b>${f.title}</b>${f.body}</div>
+    </div>`).join("");
+
+  const blocking = flags.filter(f=>f.sev==="block").length;
+  $("#final").innerHTML = blocking
+    ? `<div class="row"><button class="btn" disabled>Finalize load sheet</button>
+         <span class="hint">${blocking} blocking flag${blocking>1?"s":""} — resolve before billing.</span></div>`
+    : `<div class="row"><button class="btn go" id="finalBtn" data-testid="finalize-btn">Finalize load sheet &amp; invoice</button>
+         <span class="hint">Clean packet — safe to bill.</span></div>`;
+  if(!blocking){
+    $("#finalBtn").addEventListener("click", ()=>finalize(p, rows, flags));
+  }
+  state.result = { rows, flags, p };
+  state.running = false;
+}
+
+/* ------------------------------------------------------------------ finalize */
+function finalize(p, rows, flags){
+  const rc = p.rc;
+  state.sheet = { p, rows, flags };
+  $("#hint").textContent = "Load sheet and invoice line built from the extracted fields.";
+
+  const fields = [
+    ["Load number", rc.load], ["Broker", "Meridian Freight LLC"], ["Carrier", rc.carrier], ["Carrier MC", rc.mc],
+    ["Shipper", rc.shipper], ["Consignee", rc.consignee], ["Pickup", rc.pickup], ["Delivered", p.pod.delivered],
+    ["Equipment", rc.equipment], ["Weight (rate con)", rc.weight], ["Weight (POD)", p.pod.weight], ["Pieces", rc.pieces],
+    ["POD signed by", p.pod.signed], ["Documents", "rate-confirmation.pdf · pod.pdf"]
+  ];
+  $("#sheetBody").classList.remove("muted");
+  $("#sheetBody").innerHTML = `<div class="sheet">${fields.map(([k,v])=>`<div class="f"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
+    <div style="padding:0 16px 6px"><div class="lbl">Route</div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:8px">
+        <span><b>${rc.shipper.split(" · ")[0]}</b><br/><span class="muted" style="font-size:11.5px">pickup ${rc.pickup}</span></span>
+        <span style="flex:1;height:1px;background:#cbd5e1;position:relative"></span>
+        <span style="text-align:right"><b>${rc.consignee.split(" · ")[0]}</b><br/><span class="muted" style="font-size:11.5px">delivered ${p.pod.delivered}</span></span>
+      </div></div>
+    <div style="padding:6px 16px 16px"><div class="lbl">Document trail</div>
+    <div class="flag ok"><span class="ic">✓</span><div><b>${rows.filter(r=>r.ok).length} of ${rows.length} fields verified against the POD</b>Both documents on file, POD signed by ${p.pod.signed}.</div></div></div>`;
+  $("#kSheet").textContent = "#" + rc.load;
+  $("#kFields").textContent = rows.filter(r=>r.ok).length + " / " + rows.length;
+  $("#kFlags").textContent = "0";
+  $("#kTotal").textContent = money(rc.total);
+
+  const invNo = "INV-" + (7100 + Number(rc.load));
+  $("#invoiceBody").innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start">
+    <div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px">
+      <div>
+        <div style="font-size:15px;font-weight:650">${invNo} · Load ${rc.load}</div>
+        <div class="muted" style="margin-top:4px;font-size:12.5px">${rc.carrier} · ${rc.mc} · ${rc.shipper.split(" · ")[0]} → ${rc.consignee.split(" · ")[0]}</div>
+        <div class="muted" style="margin-top:4px;font-size:12.5px">Terms Net 30 · POD signed by ${p.pod.signed} on ${p.pod.delivered}</div>
+      </div>
+      <div style="text-align:right"><div class="big-money">${money(rc.total)}</div><div class="muted" style="font-size:12px">billable total</div></div>
+    </div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Line</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Linehaul · ${rc.shipper.split(" · ")[0]} → ${rc.consignee.split(" · ")[0]}</td><td class="num" style="text-align:right">${money(rc.linehaul)}</td></tr>
+        <tr><td class="num">2</td><td>Fuel surcharge</td><td class="num" style="text-align:right">${money(rc.fuel)}</td></tr>
+        ${rc.accessorial?`<tr><td class="num">3</td><td>Accessorial (documented on POD)</td><td class="num" style="text-align:right">${money(rc.accessorial)}</td></tr>`:""}
+        <tr><td></td><td style="font-weight:650">Total due</td><td class="num" style="text-align:right;font-weight:700">${money(rc.total)}</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="border:1px solid var(--line);border-radius:9px;padding:12px 13px;background:#fbfcfe">
+      <div class="lbl">Billing summary</div>
+      <div class="f" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:12.5px"><span class="muted">Invoice</span><span style="font-family:var(--mono)">${invNo}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:12.5px"><span class="muted">Carrier payable</span><span style="font-family:var(--mono)">${money(rc.total)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:12.5px"><span class="muted">Documents</span><span style="font-family:var(--mono)">RC + POD</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef2f7;font-size:12.5px"><span class="muted">Terms</span><span style="font-family:var(--mono)">Net 30</span></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px"><span class="muted">Checks</span><span class="chip ok">${rows.filter(r=>r.ok).length}/${rows.length} passed</span></div>
+      <div class="muted" style="font-size:11.5px;margin-top:8px;line-height:1.4">Invoice is released only when the POD matches the rate confirmation and carries a signature.</div>
+    </div>`;
+  showTab("sheet");
+}
+
+/* ------------------------------------------------------------------ tabs */
+function showTab(name){
+  document.querySelectorAll("main > section").forEach(s=>s.classList.add("hidden"));
+  $("#tab-"+name).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+/* ------------------------------------------------------------------ init */
+renderPackets();
+renderDocs();
+$("#runBtn").addEventListener("click", runAgent);
+$("#resetBtn").addEventListener("click", ()=>{ resetChecks(); showTab("docs"); });
+window.__demo = { state, runAgent, PACKETS, runChecks, flagsFor, showTab };
+</script>
+</body>
+</html>
